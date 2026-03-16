@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bean There Coffee Shop</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --espresso: #2c1810;
+      --brown:    #6f4e37;
+      --latte:    #c49a6c;
+      --cream:    #f5f0e8;
+      --white:    #ffffff;
+      --text:     #333333;
+      --light:    #f9f6f1;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      color: var(--text);
+      background: var(--white);
+    }
+
+    /* ── NAV ── */
+    nav {
+      position: fixed; top: 0; width: 100%; z-index: 100;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 1.25rem 5%;
+      background: transparent;
+      transition: background 0.4s, box-shadow 0.4s;
+    }
+    nav.scrolled {
+      background: rgba(44,24,16,0.97);
+      box-shadow: 0 2px 20px rgba(0,0,0,0.3);
+    }
+    .nav-logo {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.6rem; font-weight: 700;
+      color: var(--white); text-decoration: none;
+    }
+    .nav-logo span { color: var(--latte); }
+    .nav-links { display: flex; gap: 2rem; list-style: none; }
+    .nav-links a {
+      color: var(--white); text-decoration: none;
+      font-size: 0.9rem; font-weight: 500; letter-spacing: 0.05em;
+      text-transform: uppercase; opacity: 0.85;
+      transition: opacity 0.2s;
+    }
+    .nav-links a:hover { opacity: 1; }
+
+    /* ── HERO ── */
+    #hero {
+      position: relative; height: 100vh; min-height: 600px;
+      display: flex; align-items: center; justify-content: center;
+      overflow: hidden;
+    }
+    .hero-bg {
+      position: absolute; inset: 0;
+      background:
+        linear-gradient(to bottom, rgba(20,10,5,0.55) 0%, rgba(20,10,5,0.4) 60%, rgba(20,10,5,0.7) 100%),
+        url('https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?w=1600&auto=format&fit=crop')
+        center/cover no-repeat;
+      transform: scale(1.05);
+      transition: transform 8s ease-out;
+    }
+    #hero.loaded .hero-bg { transform: scale(1); }
+    .hero-content {
+      position: relative; text-align: center; color: var(--white);
+      padding: 0 1.5rem;
+      opacity: 0; transform: translateY(30px);
+      transition: opacity 0.9s 0.3s, transform 0.9s 0.3s;
+    }
+    #hero.loaded .hero-content { opacity: 1; transform: translateY(0); }
+    .hero-eyebrow {
+      font-size: 0.8rem; letter-spacing: 0.25em; text-transform: uppercase;
+      color: var(--latte); margin-bottom: 1rem; font-weight: 500;
+    }
+    .hero-title {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(3rem, 8vw, 6rem); font-weight: 700; line-height: 1.1;
+      margin-bottom: 1.25rem;
+    }
+    .hero-title em { color: var(--latte); font-style: italic; }
+    .hero-sub {
+      font-size: clamp(1rem, 2.5vw, 1.2rem); font-weight: 300;
+      opacity: 0.9; max-width: 520px; margin: 0 auto 2.5rem;
+      line-height: 1.7;
+    }
+    .hero-btns { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; }
+    .btn {
+      display: inline-block; padding: 0.85rem 2.2rem;
+      border-radius: 50px; font-size: 0.9rem; font-weight: 600;
+      letter-spacing: 0.05em; text-decoration: none; cursor: pointer;
+      border: 2px solid transparent;
+      transition: transform 0.2s, box-shadow 0.2s, background 0.2s, color 0.2s;
+    }
+    .btn:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(0,0,0,0.25); }
+    .btn-primary { background: var(--latte); color: var(--espresso); }
+    .btn-primary:hover { background: #d4aa7d; }
+    .btn-outline { border-color: rgba(255,255,255,0.7); color: var(--white); }
+    .btn-outline:hover { background: rgba(255,255,255,0.12); }
+    .scroll-hint {
+      position: absolute; bottom: 2rem; left: 50%; transform: translateX(-50%);
+      display: flex; flex-direction: column; align-items: center; gap: 0.5rem;
+      color: rgba(255,255,255,0.6); font-size: 0.75rem; letter-spacing: 0.1em;
+      text-transform: uppercase; animation: bounce 2s infinite;
+    }
+    .scroll-hint::after {
+      content: ''; width: 1px; height: 40px;
+      background: rgba(255,255,255,0.4);
+    }
+    @keyframes bounce {
+      0%, 100% { transform: translateX(-50%) translateY(0); }
+      50%       { transform: translateX(-50%) translateY(6px); }
+    }
+
+    /* ── SECTION BASE ── */
+    section { padding: 6rem 5%; }
+    .section-label {
+      font-size: 0.75rem; letter-spacing: 0.25em; text-transform: uppercase;
+      color: var(--brown); font-weight: 600; margin-bottom: 0.75rem;
+    }
+    .section-title {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(2rem, 4vw, 2.8rem); font-weight: 700;
+      color: var(--espresso); margin-bottom: 1rem; line-height: 1.25;
+    }
+    .section-sub {
+      font-size: 1rem; color: #666; line-height: 1.8; max-width: 540px;
+    }
+    .section-header { margin-bottom: 3.5rem; }
+
+    /* ── REVEAL ANIMATION ── */
+    .reveal {
+      opacity: 0; transform: translateY(32px);
+      transition: opacity 0.7s ease, transform 0.7s ease;
+    }
+    .reveal.visible { opacity: 1; transform: translateY(0); }
+
+    /* ── ABOUT STRIP ── */
+    #about {
+      background: var(--espresso); color: var(--white);
+      display: grid; grid-template-columns: repeat(3,1fr); gap: 0;
+      padding: 4rem 5%;
+    }
+    .about-stat {
+      text-align: center; padding: 2rem 1.5rem;
+      border-right: 1px solid rgba(255,255,255,0.12);
+    }
+    .about-stat:last-child { border-right: none; }
+    .about-stat .num {
+      font-family: 'Playfair Display', serif;
+      font-size: 3rem; font-weight: 700; color: var(--latte);
+    }
+    .about-stat p { font-size: 0.9rem; opacity: 0.75; margin-top: 0.4rem; }
+
+    /* ── MENU ── */
+    #menu { background: var(--light); }
+    .menu-tabs {
+      display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 2.5rem;
+    }
+    .tab-btn {
+      padding: 0.55rem 1.4rem; border-radius: 50px; border: none;
+      font-size: 0.85rem; font-weight: 600; cursor: pointer;
+      background: var(--cream); color: var(--brown);
+      transition: background 0.2s, color 0.2s;
+    }
+    .tab-btn.active, .tab-btn:hover {
+      background: var(--brown); color: var(--white);
+    }
+    .menu-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1.5rem;
+    }
+    .menu-card {
+      background: var(--white); border-radius: 16px; overflow: hidden;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+      transition: transform 0.3s, box-shadow 0.3s;
+    }
+    .menu-card:hover { transform: translateY(-6px); box-shadow: 0 12px 32px rgba(0,0,0,0.12); }
+    .menu-card-img {
+      height: 180px; overflow: hidden;
+    }
+    .menu-card-img img {
+      width: 100%; height: 100%; object-fit: cover;
+      transition: transform 0.5s;
+    }
+    .menu-card:hover .menu-card-img img { transform: scale(1.08); }
+    .menu-card-body { padding: 1.25rem; }
+    .menu-card-body h3 {
+      font-family: 'Playfair Display', serif; font-size: 1.1rem;
+      color: var(--espresso); margin-bottom: 0.35rem;
+    }
+    .menu-card-body p { font-size: 0.85rem; color: #777; line-height: 1.6; }
+    .menu-card-footer {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0.75rem 1.25rem 1.25rem;
+    }
+    .price { font-weight: 700; color: var(--brown); font-size: 1.05rem; }
+    .badge {
+      font-size: 0.7rem; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.06em; padding: 0.25rem 0.7rem; border-radius: 50px;
+      background: #fff3e0; color: var(--brown);
+    }
+
+    /* ── LOCATION / HOURS ── */
+    #location {
+      background: var(--white);
+      display: grid; grid-template-columns: 1fr 1fr; gap: 5rem; align-items: start;
+    }
+    .hours-table { width: 100%; border-collapse: collapse; margin-top: 1.5rem; }
+    .hours-table tr { border-bottom: 1px solid #eee; }
+    .hours-table tr:last-child { border-bottom: none; }
+    .hours-table td { padding: 0.75rem 0; font-size: 0.95rem; }
+    .hours-table td:last-child { text-align: right; color: var(--brown); font-weight: 500; }
+    .map-placeholder {
+      height: 300px; border-radius: 16px; overflow: hidden;
+      background: var(--cream);
+      margin-top: 1.5rem;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+    }
+    .map-placeholder iframe {
+      width: 100%; height: 100%; border: 0; border-radius: 16px;
+    }
+    .address-block { margin-top: 1.5rem; }
+    .address-block p { font-size: 0.95rem; line-height: 1.9; color: #555; }
+    .address-block strong { color: var(--espresso); }
+
+    /* ── CONTACT ── */
+    #contact { background: var(--cream); }
+    .contact-grid {
+      display: grid; grid-template-columns: 1fr 1.4fr; gap: 5rem; align-items: start;
+    }
+    .contact-info p { font-size: 0.95rem; color: #666; line-height: 1.8; margin-top: 1rem; }
+    .social-links { display: flex; gap: 1rem; margin-top: 1.75rem; flex-wrap: wrap; }
+    .social-link {
+      display: inline-flex; align-items: center; gap: 0.5rem;
+      padding: 0.6rem 1.2rem; border-radius: 50px;
+      background: var(--white); color: var(--brown);
+      font-size: 0.85rem; font-weight: 600; text-decoration: none;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .social-link:hover { transform: translateY(-2px); box-shadow: 0 6px 18px rgba(0,0,0,0.14); }
+
+    form { display: flex; flex-direction: column; gap: 1.1rem; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+    label { font-size: 0.8rem; font-weight: 600; color: var(--espresso);
+            text-transform: uppercase; letter-spacing: 0.05em; display: block; margin-bottom: 0.35rem; }
+    input, textarea, select {
+      width: 100%; padding: 0.85rem 1rem; border: 2px solid #e8e0d5;
+      border-radius: 10px; font-family: inherit; font-size: 0.95rem;
+      background: var(--white); color: var(--text);
+      transition: border-color 0.2s, box-shadow 0.2s; outline: none;
+    }
+    input:focus, textarea:focus, select:focus {
+      border-color: var(--latte); box-shadow: 0 0 0 4px rgba(196,154,108,0.15);
+    }
+    textarea { resize: vertical; min-height: 130px; }
+    .form-note { font-size: 0.8rem; color: #999; }
+    .btn-submit {
+      background: var(--espresso); color: var(--white); border: none;
+      padding: 1rem 2.5rem; border-radius: 50px; font-size: 0.95rem;
+      font-weight: 600; cursor: pointer; align-self: flex-start;
+      letter-spacing: 0.04em;
+      transition: background 0.2s, transform 0.2s, box-shadow 0.2s;
+    }
+    .btn-submit:hover {
+      background: var(--brown); transform: translateY(-2px);
+      box-shadow: 0 8px 24px rgba(44,24,16,0.25);
+    }
+    .toast {
+      display: none; margin-top: 0.5rem; padding: 0.75rem 1.2rem;
+      border-radius: 10px; font-size: 0.9rem; font-weight: 500;
+      background: #d4edda; color: #155724;
+    }
+
+    /* ── FOOTER ── */
+    footer {
+      background: var(--espresso); color: rgba(255,255,255,0.7);
+      text-align: center; padding: 2.5rem 5%;
+    }
+    footer .foot-logo {
+      font-family: 'Playfair Display', serif; font-size: 1.4rem;
+      color: var(--white); margin-bottom: 0.5rem; display: block;
+    }
+    footer .foot-logo span { color: var(--latte); }
+    footer p { font-size: 0.82rem; line-height: 1.7; }
+    footer a { color: var(--latte); text-decoration: none; }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 768px) {
+      #about { grid-template-columns: 1fr; }
+      .about-stat { border-right: none; border-bottom: 1px solid rgba(255,255,255,0.12); }
+      #location, .contact-grid { grid-template-columns: 1fr; gap: 3rem; }
+      .form-row { grid-template-columns: 1fr; }
+      .nav-links { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav id="navbar">
+  <a href="#hero" class="nav-logo">Bean <span>There</span></a>
+  <ul class="nav-links">
+    <li><a href="#menu">Menu</a></li>
+    <li><a href="#location">Hours</a></li>
+    <li><a href="#contact">Contact</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-content">
+    <p class="hero-eyebrow">Specialty Coffee &amp; More</p>
+    <h1 class="hero-title">Life's too short<br>for <em>bad coffee.</em></h1>
+    <p class="hero-sub">Handcrafted espresso drinks, artisan pastries, and a warm corner of the city that feels like home.</p>
+    <div class="hero-btns">
+      <a href="#menu" class="btn btn-primary">Explore Our Menu</a>
+      <a href="#contact" class="btn btn-outline">Find Us</a>
+    </div>
+  </div>
+  <div class="scroll-hint">Scroll</div>
+</section>
+
+<!-- STATS -->
+<div id="about">
+  <div class="about-stat reveal">
+    <div class="num">12+</div>
+    <p>Years Brewing Excellence</p>
+  </div>
+  <div class="about-stat reveal" style="transition-delay:0.1s">
+    <div class="num">40+</div>
+    <p>Signature Drinks &amp; Bites</p>
+  </div>
+  <div class="about-stat reveal" style="transition-delay:0.2s">
+    <div class="num">100%</div>
+    <p>Ethically Sourced Beans</p>
+  </div>
+</div>
+
+<!-- MENU -->
+<section id="menu">
+  <div class="section-header reveal">
+    <p class="section-label">What We Serve</p>
+    <h2 class="section-title">Our Menu</h2>
+    <p class="section-sub">From velvety lattes to golden pastries — every item is crafted with intention and a little extra love.</p>
+  </div>
+
+  <div class="menu-tabs reveal">
+    <button class="tab-btn active" data-tab="drinks">Drinks</button>
+    <button class="tab-btn" data-tab="food">Food</button>
+    <button class="tab-btn" data-tab="seasonal">Seasonal</button>
+  </div>
+
+  <div class="menu-grid" id="menu-grid"></div>
+</section>
+
+<!-- LOCATION / HOURS -->
+<section id="location">
+  <div class="reveal">
+    <p class="section-label">Come Visit</p>
+    <h2 class="section-title">Find Us</h2>
+    <div class="address-block">
+      <p><strong>Bean There Coffee</strong><br>
+         142 Maple Street, Suite 1<br>
+         Portland, OR 97201</p>
+      <p style="margin-top:0.75rem">
+        <a href="mailto:hello@beanthere.coffee" style="color:var(--brown);font-weight:600;">hello@beanthere.coffee</a><br>
+        <a href="tel:+15031234567" style="color:var(--brown);font-weight:600;">(503) 123-4567</a>
+      </p>
+    </div>
+    <div class="map-placeholder">
+      <!-- Replace src with a real embed for production -->
+      <img src="https://api.mapbox.com/styles/v1/mapbox/light-v11/static/-122.6765,45.5231,14,0/600x300?access_token=pk.placeholder"
+           alt="Map of Bean There Coffee location"
+           style="width:100%;height:100%;object-fit:cover;border-radius:16px;background:#e8e0d5;"
+           onerror="this.style.display='none';this.parentNode.innerHTML='<div style=\'display:flex;align-items:center;justify-content:center;height:100%;color:#999;font-size:0.9rem;\'>📍 142 Maple Street, Portland OR</div>'"/>
+    </div>
+  </div>
+
+  <div class="reveal" style="transition-delay:0.15s">
+    <p class="section-label">Opening Hours</p>
+    <h2 class="section-title">Hours</h2>
+    <table class="hours-table">
+      <tr><td>Monday – Friday</td><td>7:00 am – 8:00 pm</td></tr>
+      <tr><td>Saturday</td><td>8:00 am – 9:00 pm</td></tr>
+      <tr><td>Sunday</td><td>8:00 am – 7:00 pm</td></tr>
+      <tr><td>Public Holidays</td><td>9:00 am – 6:00 pm</td></tr>
+    </table>
+    <p style="margin-top:1.5rem;font-size:0.85rem;color:#999;">
+      Kitchen closes 30 minutes before closing time.<br>
+      Last orders accepted at the bar 15 minutes before close.
+    </p>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact">
+  <div class="contact-grid">
+    <div class="reveal">
+      <p class="section-label">Say Hello</p>
+      <h2 class="section-title">Get in Touch</h2>
+      <p>Whether you have a catering inquiry, feedback, or just want to know what the daily special is — we'd love to hear from you.</p>
+      <div class="social-links">
+        <a href="#" class="social-link">📸 Instagram</a>
+        <a href="#" class="social-link">☕ Facebook</a>
+        <a href="#" class="social-link">🐦 Twitter / X</a>
+      </div>
+    </div>
+
+    <form id="contact-form" class="reveal" style="transition-delay:0.15s" novalidate>
+      <div class="form-row">
+        <div>
+          <label for="fname">First Name</label>
+          <input type="text" id="fname" name="fname" placeholder="Jane" required />
+        </div>
+        <div>
+          <label for="lname">Last Name</label>
+          <input type="text" id="lname" name="lname" placeholder="Doe" required />
+        </div>
+      </div>
+      <div>
+        <label for="email">Email Address</label>
+        <input type="email" id="email" name="email" placeholder="jane@example.com" required />
+      </div>
+      <div>
+        <label for="subject">Subject</label>
+        <select id="subject" name="subject">
+          <option value="">Select a topic...</option>
+          <option>General Inquiry</option>
+          <option>Catering &amp; Events</option>
+          <option>Wholesale Beans</option>
+          <option>Feedback</option>
+          <option>Other</option>
+        </select>
+      </div>
+      <div>
+        <label for="message">Message</label>
+        <textarea id="message" name="message" placeholder="Tell us what's on your mind…" required></textarea>
+      </div>
+      <p class="form-note">We typically reply within one business day.</p>
+      <button type="submit" class="btn-submit">Send Message →</button>
+      <div class="toast" id="toast">✓ Message sent! We'll be in touch soon.</div>
+    </form>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <span class="foot-logo">Bean <span>There</span></span>
+  <p>142 Maple Street, Portland OR · <a href="tel:+15031234567">(503) 123-4567</a> · <a href="mailto:hello@beanthere.coffee">hello@beanthere.coffee</a></p>
+  <p style="margin-top:0.75rem;font-size:0.78rem;">© 2026 Bean There Coffee. All rights reserved.</p>
+</footer>
+
+<script>
+  /* ── NAV SCROLL ── */
+  const nav = document.getElementById('navbar');
+  window.addEventListener('scroll', () => {
+    nav.classList.toggle('scrolled', window.scrollY > 60);
+  });
+
+  /* ── HERO ENTRANCE ── */
+  document.getElementById('hero').classList.add('loaded');
+
+  /* ── REVEAL ON SCROLL ── */
+  const revealEls = document.querySelectorAll('.reveal');
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); io.unobserve(e.target); } });
+  }, { threshold: 0.12 });
+  revealEls.forEach(el => io.observe(el));
+
+  /* ── MENU DATA ── */
+  const menuData = {
+    drinks: [
+      { name: 'Signature Latte',   desc: 'Double shot espresso, velvety steamed milk, hint of vanilla.',  price: '$5.50', badge: 'Best Seller', img: 'https://images.unsplash.com/photo-1509042239860-f550ce710b93?w=400&auto=format&fit=crop' },
+      { name: 'Cold Brew',         desc: '18-hour steep, smooth &amp; bold. Served over ice.',            price: '$5.00', badge: '',            img: 'https://images.unsplash.com/photo-1461023058943-07fcbe16d735?w=400&auto=format&fit=crop' },
+      { name: 'Flat White',        desc: 'Ristretto shots with a thin layer of microfoam. Pure bliss.',   price: '$4.75', badge: '',            img: 'https://images.unsplash.com/photo-1577968897966-3d4325b36b61?w=400&auto=format&fit=crop' },
+      { name: 'Matcha Latte',      desc: 'Ceremonial grade matcha, oat milk, light sweetness.',           price: '$5.25', badge: 'Popular',      img: 'https://images.unsplash.com/photo-1563805042-7684c019e1cb?w=400&auto=format&fit=crop' },
+    ],
+    food: [
+      { name: 'Butter Croissant',  desc: 'Freshly baked, flaky, golden — delivered daily.',              price: '$3.50', badge: 'Daily Fresh',  img: 'https://images.unsplash.com/photo-1555507036-ab1f4038808a?w=400&auto=format&fit=crop' },
+      { name: 'Avocado Toast',     desc: 'Sourdough, smashed avo, chili flakes, poached egg.',            price: '$9.00', badge: '',             img: 'https://images.unsplash.com/photo-1541519227354-08fa5d50c820?w=400&auto=format&fit=crop' },
+      { name: 'Banana Bread',      desc: 'Moist, walnut-studded, served warm with honey butter.',        price: '$4.25', badge: 'House Fave',   img: 'https://images.unsplash.com/photo-1586444248902-2f64eddc13df?w=400&auto=format&fit=crop' },
+      { name: 'Granola Bowl',      desc: 'House granola, Greek yoghurt, fresh berries, drizzle of honey.', price: '$7.50', badge: '',            img: 'https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=400&auto=format&fit=crop' },
+    ],
+    seasonal: [
+      { name: 'Cherry Blossom Latte', desc: 'Sakura syrup, white chocolate, rose milk foam.',            price: '$6.25', badge: 'Limited',      img: 'https://images.unsplash.com/photo-1582126892906-5ba118eaf46a?w=400&auto=format&fit=crop' },
+      { name: 'Honey Oat Muffin',  desc: 'Warm spiced muffin with a honey drizzle. Spring edition.',     price: '$4.00', badge: 'Limited',      img: 'https://images.unsplash.com/photo-1558961363-fa8fdf82db35?w=400&auto=format&fit=crop' },
+      { name: 'Cold Foam Mocha',   desc: 'Rich mocha topped with vanilla cold foam and cocoa dust.',     price: '$5.75', badge: 'New',          img: 'https://images.unsplash.com/photo-1572442388796-11668a67e53d?w=400&auto=format&fit=crop' },
+      { name: 'Berry Hibiscus Tea',desc: 'Tart hibiscus blend with fresh berries and a mint sprig.',     price: '$4.50', badge: 'New',          img: 'https://images.unsplash.com/photo-1556679343-c7306c1976bc?w=400&auto=format&fit=crop' },
+    ]
+  };
+
+  function renderMenu(tab) {
+    const grid = document.getElementById('menu-grid');
+    grid.innerHTML = menuData[tab].map(item => `
+      <div class="menu-card">
+        <div class="menu-card-img"><img src="${item.img}" alt="${item.name}" loading="lazy" /></div>
+        <div class="menu-card-body">
+          <h3>${item.name}</h3>
+          <p>${item.desc}</p>
+        </div>
+        <div class="menu-card-footer">
+          <span class="price">${item.price}</span>
+          ${item.badge ? `<span class="badge">${item.badge}</span>` : ''}
+        </div>
+      </div>`).join('');
+  }
+
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      renderMenu(btn.dataset.tab);
+    });
+  });
+  renderMenu('drinks');
+
+  /* ── CONTACT FORM ── */
+  document.getElementById('contact-form').addEventListener('submit', function(e) {
+    e.preventDefault();
+    const toast = document.getElementById('toast');
+    toast.style.display = 'block';
+    this.reset();
+    setTimeout(() => { toast.style.display = 'none'; }, 5000);
+  });
+</script>
+</body>
+</html>
